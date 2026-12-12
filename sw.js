@@ -1,4 +1,4 @@
-const CACHE = 'cute-v1';
+const CACHE = 'cute-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -12,14 +12,18 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// network first (so updates show up), fall back to cache when offline
+// network first (so updates show up); fall back to cache when offline or if the site is down.
+// Only good (200) responses are cached, so an error page never replaces the saved copy.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return res;
+      }
+      return caches.match(e.request).then(hit => hit || res);
     }).catch(() => caches.match(e.request))
   );
 });

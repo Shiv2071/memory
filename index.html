@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>For You 💌</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -97,147 +97,108 @@
   #yes:hover { transform: scale(1.1); }
   #no { background: #fff; color: var(--ink); position: relative; }
   #celebrate { display: none; font-family: 'Caveat', cursive; font-size: 2.2rem; color: var(--deep); }
-  #celebrate img { display: block; margin: 12px auto; max-width: 220px; border-radius: 16px; }
 
   footer { margin-top: 50px; opacity: .6; font-size: .85rem; }
+
+  /* password gate */
+  #gate {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    background: linear-gradient(135deg, #ffe3ec, #ffd6e8 40%, #e9d5ff);
+    transition: opacity .8s ease, visibility .8s;
+  }
+  #gate.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #gate .lock { font-size: 3.4rem; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  #gate h1 { margin-top: 10px; font-size: 2.6rem; }
+  #gate p { margin-top: 6px; opacity: .8; max-width: 300px; }
+  #gate form { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #gate input {
+    font-family: inherit; font-size: 1rem; padding: 12px 18px; width: 220px;
+    border: 2px solid transparent; border-radius: 999px; outline: none; text-align: center;
+    background: rgba(255,255,255,.85); color: var(--ink);
+    box-shadow: 0 6px 18px rgba(224,82,122,.15);
+  }
+  #gate input:focus { border-color: var(--pink); }
+  #gate button { background: var(--deep); color: #fff; box-shadow: 0 6px 16px rgba(224,82,122,.4); }
+  #gate form.shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #gateMsg { min-height: 1.4em; margin-top: 14px; font-size: .9rem; }
 </style>
 </head>
 <body>
 <canvas id="petals"></canvas>
 
-<main>
-  <h1 id="title">Hey you 🌸</h1>
-  <p class="sub" id="subtitle">I made something small, just for you.</p>
+<div id="gate">
+  <div class="lock">🔒</div>
+  <h1>Just for you</h1>
+  <p>Type the secret word to open it</p>
+  <form id="gateForm" autocomplete="off">
+    <input id="pw" type="text" placeholder="secret word" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button type="submit">Open 💌</button>
+  </form>
+  <div id="gateMsg">hint: a special date 🌸 (ddmmyyyy)</div>
+</div>
 
-  <section>
-    <h2>since we first started talking</h2>
-    <div class="counter" id="counter"></div>
-  </section>
-
-  <section>
-    <h2>a little note</h2>
-    <div class="envelope" id="envelope">
-      <div class="env-body"></div>
-      <div class="env-flap"></div>
-      <div class="env-heart">💌</div>
-    </div>
-    <p class="hint" id="hint">tap to open</p>
-    <div class="letter" id="letter"></div>
-  </section>
-
-  <section>
-    <h2>things I like about you</h2>
-    <div class="cards" id="cards"></div>
-    <p class="hint">tap the cards</p>
-  </section>
-
-  <section class="question">
-    <p id="questionText">Will you go on a date with me?</p>
-    <div class="btns" id="btns">
-      <button id="yes">Yes 💖</button>
-      <button id="no">Maybe later</button>
-    </div>
-    <div id="celebrate"></div>
-  </section>
-
-  <footer>made with love, by me 🌸</footer>
-</main>
+<div id="app"></div>
 
 <script>
-/* ============ EDIT THESE ============ */
-const CONFIG = {
-  herName: "Sirjna",
-  myName: "me",
-  startDate: "2026-11-08T00:00:00",   // the day you two first started talking (35 days before Dec 13, 2026)
-  question: "Wanna grab coffee with me sometime?",
-  yesMessage: "Yay!! Okay, you just made my whole day 🌸 Let's plan it.",
-  letter:
-`Hey,
+/* ---- encrypted content (AES-GCM, key derived from the secret word) ---- */
+const PAYLOAD = {"s":"3QkFL72hIoRJVsXstlRqaA==","v":"Hcl81pk1G60ML12V","i":250000,"c":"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"};
 
-I wanted to make you something small,
-because honestly you make me smile
-more than anyone lately.
-
-I really enjoy talking to you, and I'd
-love to get to know you even more.
-
-No pressure at all. Just a little
-something to brighten your day.
-
-- me 🌷`,
-  reasons: [
-    ["🌷", "Your smile is contagious"],
-    ["🍓", "You're ridiculously cute"],
-    ["☁️", "Talking to you is so easy"],
-    ["✨", "You make my day better"],
-    ["🎶", "Your laugh is my fav sound"],
-    ["🧸", "You're just really kind"],
-  ],
-};
-/* ==================================== */
-
-document.getElementById('title').textContent = `Hey ${CONFIG.herName} 🌸`;
-document.getElementById('questionText').textContent = CONFIG.question;
-document.querySelector('footer').textContent = `made with love, by ${CONFIG.myName} 🌸`;
-
-/* counter */
-const counter = document.getElementById('counter');
-function tick() {
-  let s = Math.max(0, Math.floor((Date.now() - new Date(CONFIG.startDate)) / 1000));
-  const d = Math.floor(s / 86400); s %= 86400;
-  const h = Math.floor(s / 3600); s %= 3600;
-  const m = Math.floor(s / 60); s %= 60;
-  counter.innerHTML = [[d,'days'],[h,'hours'],[m,'mins'],[s,'secs']]
-    .map(([n,l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptWith(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64(PAYLOAD.s), iterations: PAYLOAD.i, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(PAYLOAD.v) }, key, b64(PAYLOAD.c));
+  return JSON.parse(new TextDecoder().decode(buf));
 }
-tick(); setInterval(tick, 1000);
 
-/* envelope + typewriter */
-const env = document.getElementById('envelope');
-const letter = document.getElementById('letter');
-let typed = false;
-env.addEventListener('click', () => {
-  env.classList.toggle('open');
-  const open = env.classList.contains('open');
-  document.getElementById('hint').textContent = open ? 'tap to close' : 'tap to open';
-  letter.classList.toggle('show', open);
-  if (open && !typed) {
-    typed = true;
-    let i = 0;
-    (function type() {
-      letter.textContent = CONFIG.letter.slice(0, ++i);
-      if (i < CONFIG.letter.length) setTimeout(type, 45);
-    })();
+let started = false;
+function start(data) {
+  if (started) return;
+  started = true;
+  document.getElementById('app').innerHTML = data.html;
+  new Function(data.js)();
+  document.getElementById('gate').classList.add('gone');
+}
+
+async function tryOpen(raw, remember) {
+  const pw = raw.trim().toLowerCase();
+  if (!pw) return false;
+  try {
+    const data = await decryptWith(pw);
+    if (remember) localStorage.setItem('sw', pw);
+    start(data);
+    return true;
+  } catch (e) { return false; }
+}
+
+const form = document.getElementById('gateForm'), msg = document.getElementById('gateMsg');
+const defaultMsg = msg.textContent;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!window.crypto || !crypto.subtle) {
+    msg.textContent = 'Please open this over https (or in Safari) 🌸';
+    return;
+  }
+  const ok = await tryOpen(document.getElementById('pw').value, true);
+  if (!ok) {
+    msg.textContent = 'hmm, not quite — try again 🌸';
+    form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
   }
 });
+// remembered on this device, so she only types it once
+const saved = localStorage.getItem('sw');
+if (saved && window.crypto && crypto.subtle) tryOpen(saved, false);
 
-/* reason cards */
-document.getElementById('cards').innerHTML = CONFIG.reasons.map(([e, t]) =>
-  `<div class="card"><div class="inner">
-     <div class="face front">${e}</div><div class="face back">${t}</div>
-   </div></div>`).join('');
-document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => c.classList.toggle('flip')));
-
-/* gentle, no-pressure "maybe later" */
-const no = document.getElementById('no'), yes = document.getElementById('yes');
-no.addEventListener('click', () => {
-  document.getElementById('btns').style.display = 'none';
-  const c = document.getElementById('celebrate');
-  c.style.display = 'block';
-  c.textContent = "No worries at all 🌷 Hope I made you smile, though.";
-});
-yes.addEventListener('click', () => {
-  document.getElementById('btns').style.display = 'none';
-  const c = document.getElementById('celebrate');
-  c.style.display = 'block';
-  c.textContent = CONFIG.yesMessage;
-  burst();
-});
-
-/* make it installable (Add to Home Screen) */
+/* ---- make it installable (Add to Home Screen) ---- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-/* falling petals / hearts */
+/* ---- falling petals / hearts (decorative, safe to be public) ---- */
 const cv = document.getElementById('petals'), ctx = cv.getContext('2d');
 let W, H, items = [];
 const glyphs = ['💗','🌸','💕','✨','🌷'];
