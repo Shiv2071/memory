@@ -190,6 +190,11 @@
     border-bottom: 1px solid rgba(255,255,255,.22); color: #f6d9e0; letter-spacing: 4px; padding: 8px 4px;
   }
   #gate input:focus { border-bottom-color: rgba(242,184,198,.8); }
+  #gate input { width: 250px; text-align: center; font-size: 16px; }
+  #gate input::placeholder { color: rgba(246,217,224,.5); letter-spacing: 1.5px; font-size: .92rem; font-style: italic; }
+  #gate input:focus::placeholder { color: transparent; }
+  .leader b { position: absolute; top: calc(50% + 34px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: italic 400 1.05rem 'Cormorant Garamond', serif; letter-spacing: 1.5px; color: rgba(251,238,240,.7); animation: pulseTxt 3.6s ease-in-out infinite; }
+  @keyframes pulseTxt { 50% { opacity: .3; } }
 
   /* ===== film theme: grain, light leaks, polaroids, dawn ===== */
   body.film { background: #100d1e; color: #efe2e6; }
@@ -308,7 +313,7 @@
 <div id="gate">
   <i class="orb"></i>
   <form id="gateForm" autocomplete="off">
-    <input id="pw" type="text" aria-label="password" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <input id="pw" type="text" aria-label="password" placeholder="enter password, tap here" autocapitalize="none" autocorrect="off" spellcheck="false">
   </form>
   <div id="gateMsg"></div>
 </div>
