@@ -285,6 +285,10 @@
   .stage .afterword { position: absolute; left: 0; right: 0; top: 54%; z-index: 7; margin: 0; text-align: center; font-size: 1.35rem; color: #fff8f2; text-shadow: 0 0 16px rgba(60,25,60,.75), 0 0 3px rgba(60,25,60,.5); pointer-events: none; }
   #musicBtn { z-index: 60; }
 
+  /* no long-press selection / callout / tap flash on the film */
+  body.film, body.film * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body.film #lights { touch-action: none; }
+
   /* ===== words: his voice, one line at a time ===== */
   .say { position: absolute; left: 0; right: 0; top: calc(13% + env(safe-area-inset-top)); z-index: 8; padding: 0 9vw; text-align: center; pointer-events: none;
     font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.25rem, 5.6vw, 1.75rem); line-height: 1.38; color: #fbeef0; text-shadow: 0 0 22px rgba(60,20,60,.65), 0 0 2px rgba(40,10,40,.5); }
