@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>For You 💌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>·</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#ff8fab">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="For You">
+<meta name="apple-mobile-web-app-title" content="·">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --pink: #ff8fab;
@@ -100,6 +100,17 @@
 
   footer { margin-top: 50px; opacity: .6; font-size: .85rem; }
 
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* music toggle */
+  #musicBtn {
+    background: transparent; color: #f2c9d4; box-shadow: none; opacity: .5;
+    position: fixed; z-index: 20; top: max(14px, env(safe-area-inset-top)); right: 14px;
+    width: 44px; height: 44px; padding: 0; font-size: 1.2rem; line-height: 44px; text-align: center;
+  }
+  #musicBtn.off { opacity: .22; }
   /* password gate */
   #gate {
     position: fixed; inset: 0; z-index: 10;
@@ -125,21 +136,180 @@
   #gate form.shake { animation: shake .4s; }
   @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
   #gateMsg { min-height: 1.4em; margin-top: 14px; font-size: .9rem; }
+
+  /* ===== dusk theme (applies once unlocked) ===== */
+  body.dusk {
+    background: radial-gradient(ellipse at 50% 0%, #4a3560 0%, #2a2144 45%, #17142b 100%);
+    background-size: 100% 100%; animation: none; color: #e9dcef;
+  }
+  body.dusk #petals { display: none; }
+  body.dusk main { max-width: 640px; padding-top: 0; }
+  body.dusk .scene { position: relative; height: 82vh; min-height: 460px; margin-top: 0; }
+  body.dusk #lights { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: none; }
+  body.dusk .whisper {
+    position: absolute; left: 0; right: 0; top: 11%; pointer-events: none;
+    font-family: 'Caveat', cursive; font-size: 2.3rem; color: #f6d9e0; opacity: .85;
+    animation: fadein 3.5s ease both .6s;
+  }
+  @keyframes fadein { from { opacity: 0; } to { opacity: .85; } }
+  body.dusk .tiny { font-size: .78rem; letter-spacing: 1.5px; text-transform: lowercase; opacity: .45; margin-top: 12px; }
+  body.dusk .scene .tiny { position: absolute; left: 0; right: 0; bottom: 8%; pointer-events: none; }
+  body.dusk h2 { color: #f2c9d4; font-size: 1.9rem; opacity: .9; }
+  body.dusk .front { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); box-shadow: none; }
+  body.dusk .back { background: rgba(240,170,190,.16); border: 1px solid rgba(240,170,190,.3); color: #fbe6ec; box-shadow: none; }
+  body.dusk footer { font-family: 'Caveat', cursive; font-size: 1.3rem; opacity: .5; margin-top: 60px; }
+
+  /* the unsent message bar */
+  body.dusk .draftbox { max-width: 340px; margin: 0 auto; text-align: left; }
+  body.dusk .bar {
+    display: flex; align-items: center; min-height: 46px; padding: 10px 18px; border-radius: 999px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); font-size: .95rem; color: #efe3f2;
+  }
+  body.dusk .caret { display: inline-block; width: 1.5px; height: 1.1em; margin-left: 2px; background: #f2c9d4; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  body.dusk .sent {
+    margin: 0 0 12px auto; width: fit-content; padding: 10px 18px; border-radius: 20px 20px 4px 20px;
+    background: #e0527a; color: #fff; font-size: .95rem;
+    opacity: 0; transform: translateY(8px); transition: opacity .7s, transform .7s;
+  }
+  body.dusk .sent.show { opacity: 1; transform: none; }
+  #musicBtn.dusk-btn { background: transparent; color: #f2c9d4; box-shadow: none; opacity: .55; width: 36px; height: 36px; line-height: 36px; font-size: 1.1rem; }
+  #musicBtn.dusk-btn.off { background: transparent; color: #f2c9d4; opacity: .22; }
+
+  /* wordless gate */
+  #gate { background: radial-gradient(ellipse at 50% 0%, #4a3560 0%, #2a2144 45%, #17142b 100%); }
+  #gate .orb {
+    width: 14px; height: 14px; border-radius: 50%; margin-bottom: 38px;
+    background: radial-gradient(circle, #fff3f6 0%, #ffb3c6 45%, rgba(255,179,198,0) 72%);
+    box-shadow: 0 0 40px 14px rgba(255,170,190,.35); animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: scale(1.5); opacity: .7; } }
+  #gate form { margin-top: 0; }
+  #gate input {
+    width: 190px; background: transparent; box-shadow: none; border: 0; border-radius: 0;
+    border-bottom: 1px solid rgba(255,255,255,.22); color: #f6d9e0; letter-spacing: 4px; padding: 8px 4px;
+  }
+  #gate input:focus { border-bottom-color: rgba(242,184,198,.8); }
+
+  /* ===== film theme: grain, light leaks, polaroids, dawn ===== */
+  body.film { background: #100d1e; color: #efe2e6; }
+  body.film main { max-width: 680px; padding: 0 20px; }
+  .sky, .dawn, .leaks, .grain, .vignette { position: fixed; inset: 0; pointer-events: none; }
+  .sky { z-index: -3; background: radial-gradient(ellipse at 50% -10%, #3d2c55 0%, #211a3a 45%, #100d1e 100%); }
+  .dawn { opacity: 0; background: linear-gradient(180deg, #2b2342 0%, #5e4366 35%, #a4707e 68%, #d49c8c 100%); }
+  .leaks { z-index: -2; overflow: hidden; filter: blur(70px); }
+  .leaks i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; mix-blend-mode: screen; opacity: .2; animation: leak 26s ease-in-out infinite alternate; }
+  .leaks i:nth-child(1) { background: #ff9a8b; left: -22vmax; top: -18vmax; }
+  .leaks i:nth-child(2) { background: #ffcf91; right: -28vmax; top: 35vh; animation-duration: 34s; animation-delay: -9s; opacity: .14; }
+  .leaks i:nth-child(3) { background: #b98cff; left: 5vw; bottom: -32vmax; animation-duration: 41s; opacity: .13; }
+  @keyframes leak { to { transform: translate(9vmax, 7vmax) scale(1.18); } }
+  .grain { inset: -50%; z-index: 30; opacity: .11; mix-blend-mode: overlay; background-size: 220px; animation: grain .9s steps(4) infinite; }
+  @keyframes grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, -2%); } }
+  .vignette { z-index: 29; background: radial-gradient(ellipse at center, transparent 50%, rgba(6,3,14,.6) 100%); }
+
+  body.film .scene { height: 100vh; height: 100svh; }
+  .fragment {
+    position: absolute; max-width: 250px; transform: translate(-50%, -140%); pointer-events: none; text-align: center;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.35rem; line-height: 1.35; color: #f7e6ea;
+    text-shadow: 0 0 18px rgba(255,190,200,.35); opacity: 0; filter: blur(6px); transition: opacity 1.6s ease, filter 1.6s ease;
+  }
+  .fragment.show { opacity: .95; filter: blur(0); }
+
+  .polaroids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 20px; padding: 30px 8px 40px; max-width: 500px; margin: 0 auto; }
+  .polaroid {
+    background: #f3ece3; padding: 10px 10px 0; transform: rotate(var(--r)); cursor: pointer;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: transform .7s ease; -webkit-tap-highlight-color: transparent;
+  }
+  .polaroid:hover { transform: rotate(0deg) scale(1.03); }
+  .polaroid .ph {
+    position: relative; aspect-ratio: 1; overflow: hidden; background-size: cover; background-position: center;
+    filter: brightness(1.9) saturate(0) blur(3px); transition: filter 4s ease;
+  }
+  .polaroid .ph::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: linear-gradient(115deg, rgba(255,160,110,.3), transparent 45%, rgba(255,110,150,.2)); }
+  .polaroid.dev .ph { filter: brightness(.95) saturate(.75) sepia(.18) contrast(.95) blur(0); }
+  .polaroid .cap {
+    min-height: 2.9em; padding: 8px 4px 12px; text-align: center; line-height: 1.15;
+    font-family: 'Caveat', cursive; font-size: 1.25rem; color: #4a3a40; opacity: 0; transition: opacity 1.5s ease 1.5s;
+  }
+  .polaroid.dev .cap { opacity: 1; }
+
+  .ending { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 60px; }
+  .pair { display: flex; gap: 26px; margin-bottom: 46px; }
+  .pair i { width: 9px; height: 9px; border-radius: 50%; animation: breathe 4.5s ease-in-out infinite; }
+  .pair i:first-child { background: #ffe3ea; box-shadow: 0 0 26px 10px rgba(255,170,190,.45); }
+  .pair i:last-child { background: #fff0d6; box-shadow: 0 0 22px 8px rgba(255,215,150,.4); animation-delay: -2.2s; }
+  .final {
+    max-width: 440px; text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.95rem; line-height: 1.4; color: #fff8f2; text-shadow: 0 0 26px rgba(90,40,60,.5);
+  }
+  .final span { opacity: 0; filter: blur(8px); transition: opacity 1.8s ease, filter 1.8s ease; }
+  .final span.on { opacity: 1; filter: blur(0); }
+
+  /* he fades; an afterglow stays where he was. she keeps breathing. */
+  .pair { padding: 34px; margin: -34px -34px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .pair i:last-child { position: relative; transition: opacity .9s ease, transform .9s ease; }
+  .pair i:last-child::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%; opacity: 0;
+    box-shadow: 0 0 30px 12px rgba(255,215,150,.14); transition: opacity 6s ease 1.5s;
+  }
+  .pair.fading i:last-child, .pair.gone i:last-child { animation: none; }
+  .pair.gone i:last-child::after { opacity: 1; }
+  .afterword {
+    min-height: 1.5em; margin-bottom: 10px; font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.1rem; letter-spacing: .5px; color: rgba(255,244,236,.6);
+    opacity: 0; filter: blur(6px); transition: opacity 5s ease, filter 5s ease;
+  }
+  .afterword.show { opacity: 1; filter: blur(0); }
+
+  /* ===== the film: one fixed stage, directed over time ===== */
+  html, body.film { overflow: hidden; height: 100%; }
+  .stage { position: fixed; inset: 0; z-index: 1; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: none; }
+  .bars i { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 40; transition: height 7s cubic-bezier(.3,.1,.2,1); pointer-events: none; }
+  .bars i:first-child { top: 0; } .bars i:last-child { bottom: 0; }
+  body.opened .bars i { height: calc(3.2vh + env(safe-area-inset-top)); }
+  body.opened .bars i:last-child { height: calc(3.2vh + env(safe-area-inset-bottom)); }
+  .black { position: fixed; inset: 0; background: #000; z-index: 38; pointer-events: none; opacity: 0; }
+  .leader { position: absolute; left: 50%; top: 50%; z-index: 5; width: 160px; height: 160px; margin: -80px 0 0 -80px; display: flex; align-items: center; justify-content: center; transition: opacity 2.4s ease; cursor: pointer; }
+  .leader i { width: 6px; height: 6px; border-radius: 50%; background: #ffe6ec; box-shadow: 0 0 26px 9px rgba(255,170,190,.5); animation: breathe 3.6s ease-in-out infinite; }
+  .leader.gone { opacity: 0; pointer-events: none; }
+  .memory { position: absolute; left: 50%; top: 46%; width: min(58vw, 250px); z-index: 4; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(var(--r, -2deg)) scale(1.04); transition: opacity 2.6s ease, transform 14s linear, filter 2.6s ease; filter: blur(5px); }
+  .memory.on { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r, -2deg)) scale(1); filter: blur(0); }
+  .memory.off { opacity: 0; transform: translate(-50%, -62%) rotate(var(--r, -2deg)) scale(.98); filter: blur(3px); transition: opacity 2.2s ease, transform 3s ease, filter 2.2s ease; }
+  .memory .polaroid { cursor: default; box-shadow: 0 22px 60px rgba(0,0,0,.6); }
+  .memory .polaroid .ph { transition: filter 6s ease; }
+  .memory .polaroid .cap { transition: opacity 2.5s ease; transition-delay: 0s; }
+  .burn { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(ellipse at 30% 40%, rgba(255,170,120,.55), rgba(255,90,120,.18) 45%, transparent 70%); }
+  .burn.go { animation: burn 2.6s ease-out; }
+  @keyframes burn { 0% { opacity: 0; } 18% { opacity: .85; } 100% { opacity: 0; } }
+  .stage .afterword { position: absolute; left: 0; right: 0; top: 54%; z-index: 7; margin: 0; text-align: center; font-size: 1.35rem; color: #fff8f2; text-shadow: 0 0 16px rgba(60,25,60,.75), 0 0 3px rgba(60,25,60,.5); pointer-events: none; }
+  #musicBtn { z-index: 60; }
+
+  /* ===== words: his voice, one line at a time ===== */
+  .say { position: absolute; left: 0; right: 0; top: calc(13% + env(safe-area-inset-top)); z-index: 8; padding: 0 9vw; text-align: center; pointer-events: none;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.25rem, 5.6vw, 1.75rem); line-height: 1.38; color: #fbeef0; text-shadow: 0 0 22px rgba(60,20,60,.65), 0 0 2px rgba(40,10,40,.5); }
+  .say.low { top: auto; bottom: calc(14% + env(safe-area-inset-bottom)); }
+  .say.mid { top: 42%; }
+  .say span { display: inline-block; opacity: 0; filter: blur(7px); transform: translateY(5px); transition: opacity 1.6s ease, filter 1.6s ease, transform 1.6s ease; }
+  .say span.on { opacity: 1; filter: blur(0); transform: none; }
+  .say.out span { opacity: 0 !important; filter: blur(5px); transition-duration: 1.3s; }
+  .say.small { font-size: clamp(1rem, 4.2vw, 1.25rem); opacity: .75; letter-spacing: .4px; }
+  .say.hand { font-family: 'Caveat', cursive; font-style: normal; font-size: clamp(1.5rem, 7vw, 2.1rem); }
+  .stage .afterword { top: 63%; font-family: 'Caveat', cursive; font-size: 1.9rem; }
 </style>
 </head>
 <body>
 <canvas id="petals"></canvas>
 
 <div id="gate">
-  <div class="lock">🔒</div>
-  <h1>Just for you</h1>
-  <p>Type the secret word to open it</p>
+  <i class="orb"></i>
   <form id="gateForm" autocomplete="off">
-    <input id="pw" type="text" placeholder="secret word" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <button type="submit">Open 💌</button>
+    <input id="pw" type="text" aria-label="password" autocapitalize="none" autocorrect="off" spellcheck="false">
   </form>
-  <div id="gateMsg">/*HINT*/</div>
+  <div id="gateMsg"></div>
 </div>
+
+<button id="musicBtn" aria-label="toggle music">♪</button>
 
 <div id="app"></div>
 
@@ -162,6 +332,9 @@ function start(data) {
   if (started) return;
   started = true;
   document.getElementById('app').innerHTML = data.html;
+  document.body.classList.add('dusk', 'film');
+  document.querySelector('meta[name=theme-color]').content = '#2a2144';
+  musicBtn.classList.add('dusk-btn');
   new Function(data.js)();
   document.getElementById('gate').classList.add('gone');
 }
@@ -187,13 +360,200 @@ form.addEventListener('submit', async e => {
   }
   const ok = await tryOpen(document.getElementById('pw').value, true);
   if (!ok) {
-    msg.textContent = 'hmm, not quite — try again 🌸';
+    document.getElementById('pw').value = '';
     form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
   }
 });
 // remembered on this device, so she only types it once
 const saved = localStorage.getItem('sw');
 if (saved && window.crypto && crypto.subtle) tryOpen(saved, false);
+
+/* ---- dreamy piano, synthesized live (no audio files, nothing copyrighted) ---- */
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+let AC, noteBus, padBus, wobble, wobbleAmt, master, musicOn = false, timer, nextTime = 0, step = 0, lastMel = 0;
+let muted = localStorage.getItem('mute') === '1';
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.textContent = '♪';
+musicBtn.classList.toggle('off', muted);
+
+function initAudio() {
+  if (AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = 0;
+  const warm = AC.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 2600;   // darker, like an old tape
+  const comp = AC.createDynamicsCompressor();
+  master.connect(warm); warm.connect(comp); comp.connect(AC.destination);
+  // long, sad room reverb
+  const len = Math.floor(AC.sampleRate * 5.5);
+  const ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+  }
+  const conv = AC.createConvolver(); conv.buffer = ir;
+  const wet = AC.createGain(); wet.gain.value = .85;
+  const dry = AC.createGain(); dry.gain.value = .6;
+  noteBus = AC.createGain();
+  noteBus.connect(dry); dry.connect(master);
+  noteBus.connect(conv); conv.connect(wet); wet.connect(master);
+  padBus = AC.createGain(); padBus.gain.value = .5;
+  padBus.connect(conv); padBus.connect(master);
+
+  // tape wobble: a slow LFO that bends every note's pitch slightly
+  wobble = AC.createOscillator(); wobble.frequency.value = .33;
+  wobbleAmt = AC.createGain(); wobbleAmt.gain.value = 7;   // cents
+  wobble.connect(wobbleAmt); wobble.start();
+
+  // vinyl crackle: sparse clicks plus faint hiss, looped
+  const cl = AC.sampleRate * 4, cb = AC.createBuffer(1, cl, AC.sampleRate), cd = cb.getChannelData(0);
+  for (let i = 0; i < cl; i++) {
+    cd[i] = (Math.random() * 2 - 1) * .012;
+    if (Math.random() < .00035) { const a = (Math.random() * .5 + .2) * (Math.random() < .5 ? -1 : 1); for (let k = 0; k < 40 && i + k < cl; k++) cd[i + k] += a * Math.exp(-k / 6); }
+  }
+  const crackle = AC.createBufferSource(); crackle.buffer = cb; crackle.loop = true;
+  const cf = AC.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 2400; cf.Q.value = .6;
+  const cg = AC.createGain(); cg.gain.value = .55;
+  crackle.connect(cf); cf.connect(cg); cg.connect(master); crackle.start();
+}
+
+// a soft felt-piano-ish note
+function piano(m, when, vel = .6, dur = 3) {
+  const f = mtof(m);
+  const out = AC.createGain();
+  const filt = AC.createBiquadFilter(); filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(Math.min(f * 4.5, 3800), when);
+  filt.frequency.exponentialRampToValueAtTime(Math.max(f * 1.2, 300), when + dur);
+  const peak = vel * .22;
+  out.gain.setValueAtTime(.0001, when);
+  out.gain.exponentialRampToValueAtTime(peak, when + .012);
+  out.gain.exponentialRampToValueAtTime(peak * .5, when + .45);
+  out.gain.exponentialRampToValueAtTime(.0001, when + dur);
+  [['sine', 1, 1, 0], ['sine', 2, .3, 0], ['sine', 3, .07, 0], ['triangle', 1, .22, 5]].forEach(([type, mul, g, cents]) => {
+    const o = AC.createOscillator(); o.type = type; o.frequency.value = f * mul; o.detune.value = cents;
+    wobbleAmt.connect(o.detune);
+    const og = AC.createGain(); og.gain.value = g;
+    o.connect(og); og.connect(filt); o.start(when); o.stop(when + dur + .1);
+  });
+  filt.connect(out); out.connect(noteBus);
+}
+
+// a slow, warm swell under each chord
+function pad(notes, when, dur) {
+  notes.forEach(m => [-6, 6].forEach(cents => {
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = cents;
+    wobbleAmt.connect(o.detune);
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = .3;
+    const gg = AC.createGain();
+    gg.gain.setValueAtTime(.0001, when);
+    gg.gain.exponentialRampToValueAtTime(.012, when + dur * .45);
+    gg.gain.exponentialRampToValueAtTime(.0001, when + dur + 1.5);
+    o.connect(lp); lp.connect(gg); gg.connect(padBus); o.start(when); o.stop(when + dur + 1.6);
+  }));
+}
+
+/* ---- the score: transcribed from the sheet (Vangelis, Bb major / G minor, 4/4, quarter = 60) ----
+   Each bar lists [midi, startBeat, lengthInBeats]. Fix any wrong note right here. */
+const M = {
+  A: [[81,0,1],[82,1,2],[77,3.5,.5]],
+  B: [[81,0,.5],[82,.5,.5],[84,1,.5],[82,1.5,.5],[81,2,1.5],[77,3.5,.5]],
+  C: [[81,0,1],[79,1,2],[77,3,.5],[75,3.5,.5]],
+  D: [[77,0,3],[77,3.5,.5]],
+  E: [[77,0,1],[72,1,1.5],[74,2.5,.5],[75,3,.5],[77,3.5,.5]],
+  F: [[81,0,1],[82,1,2],[81,3,.5],[79,3.5,.5]],
+  G: [[77,0,1],[74,1,2],[70,3.5,.5]],
+  H: [[74,0,3],[77,3.5,.5]],
+  I: [[70,0,2],[70,2,2]],
+  J: [[70,0,4],[74,0,4],[77,0,4]],
+};
+const BARS = 'ABCDABCDEFGHEFGIIJ';   // bars 1 to 18
+const BASS = [[58],[58],[51],[58],[58],[58],[51],[58],[53,48],[50,53],[53,46],[58],[53,48],[50,53],[53,46],[58],[58],[]];
+const EV = [];
+let loopK = 0, loopStop = false;
+window.mood = 1;   // chapters can make the piano quieter or fuller
+function buildPass(k) {   // one trip through bars 1-18; the piece simply comes round again
+  const t0 = 4 + k * 72, ve0 = .30 + (k ? .06 : 0), ve1 = .50;
+  EV.push({ t: t0 - .5, m: 77, d: 3.2, v: ve0 * .9 });   // the pickup note
+  for (let i = 0; i < 18; i++) {
+    const bt = t0 + i * 4, v = ve0 + (ve1 - ve0) * (i / 18);
+    for (const [m, s, l] of M[BARS[i]]) EV.push({ t: bt + s, m, d: l + 2.6, v: v * (s % 1 ? .85 : 1) });
+    const b = BASS[i], seg = 4 / (b.length || 1);
+    b.forEach((m, j) => {
+      EV.push({ t: bt + j * seg, m, d: seg + 3, v: .42 });
+      EV.push({ t: bt + j * seg, m: m - 12, d: seg + 3.5, v: .3 });
+      if (j === 0 && b.length === 1) EV.push({ t: bt, pad: [m, m + 7, m + 12], d: 4 });
+    });
+  }
+}
+window.stopLoop = () => { loopStop = true; };
+let filmStart = 0, evI = 0;
+const filmT = () => (performance.now() - filmStart) / 1000;
+window.beginFilm = () => { filmStart = performance.now(); if (!muted && !musicOn) startMusic(); };
+function scoreTick() {
+  if (!AC || !filmStart) return;
+  const now = filmT();
+  if (!EV.length) loopK = Math.max(0, Math.floor((now - 4) / 72));
+  while (!loopStop && 4 + loopK * 72 < now + 12) buildPass(loopK++);
+  EV.sort((x, y) => x.t - y.t);
+  while (evI < EV.length && EV[evI].t < now + 1.2) {
+    const e = EV[evI++], dt = e.t - now;
+    if (dt < -.1) continue;
+    const when = AC.currentTime + Math.max(0, dt) + (Math.random() - .5) * .03 + (e.pad ? 0 : (e.t % 1 ? .02 : 0));
+    e.pad ? pad(e.pad, when, e.d) : piano(e.m, when, e.v * (window.mood || 1), e.d);
+  }
+}
+
+function startMusic() {
+  if (muted) return;
+  initAudio();
+  if (AC.state !== 'running') AC.resume();
+  if (!musicOn) { musicOn = true; timer = setInterval(scoreTick, 200); }
+  master.gain.cancelScheduledValues(AC.currentTime);
+  master.gain.setTargetAtTime(.9, AC.currentTime, 1.4);
+}
+function stopMusic() {
+  if (!AC) return;
+  musicOn = false; clearInterval(timer);
+  master.gain.setTargetAtTime(0, AC.currentTime, .15);
+}
+musicBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  muted = !muted;
+  localStorage.setItem('mute', muted ? '1' : '0');
+  musicBtn.textContent = '♪';
+  musicBtn.classList.toggle('off', muted);
+  muted ? stopMusic() : startMusic();
+});
+// browsers only allow sound after a tap, so start on the first one
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
+  addEventListener(ev, () => { if (!muted && !musicOn) startMusic(); }, { passive: true }));
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = performance.now();
+  else if (hiddenAt && filmStart) { filmStart += performance.now() - hiddenAt; hiddenAt = 0; }
+  if (!AC) return;
+  document.hidden ? AC.suspend() : (musicOn && AC.resume());
+});
+
+// little sounds the page can trigger
+const PENTA = [70, 72, 74, 77, 79, 81, 82, 79, 77, 74];
+window.tapNote = i => { if (musicOn) piano(PENTA[i % PENTA.length], AC.currentTime, .5, 4); };
+window.chime = () => { if (musicOn) [70, 74, 77, 81, 86].forEach((m, i) => piano(m, AC.currentTime + i * .32, .4, 5)); };
+
+// the music thins out while he fades: the warm pad drops away
+let thinning = false, finished = false;
+window.farewell = () => {
+  if (!musicOn || thinning) return;
+  thinning = true;
+  padBus.gain.setTargetAtTime(0, AC.currentTime, 4);
+};
+// when he's gone: the piano stops, one last unresolved note, crackle, then silence
+window.lastNote = () => {
+  if (!musicOn || finished) return;
+  finished = true;
+  const n = AC.currentTime + .6;
+  piano(77, n, .26, 12);   // the very first note of the piece. a pickup into a bar that never starts.
+  master.gain.setTargetAtTime(0, n + 10, 3.5);
+};
 
 /* ---- make it installable (Add to Home Screen) ---- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -215,6 +575,7 @@ function spawn(x, y, burstMode) {
   });
 }
 function burst() { for (let i = 0; i < 80; i++) spawn(W / 2, H * .6, true); }
+function burstAt(x, y, n = 8) { for (let i = 0; i < n; i++) spawn(x, y, true); }
 (function loop() {
   ctx.clearRect(0, 0, W, H);
   if (Math.random() < .08 && items.length < 60) spawn();

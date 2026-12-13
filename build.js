@@ -13,7 +13,9 @@ const pw = rawPw.trim().toLowerCase();   // the page lowercases/trims what she t
 
 const dir = __dirname;
 const html = fs.readFileSync(path.join(dir, 'private', 'main.html'), 'utf8');
-const js = fs.readFileSync(path.join(dir, 'private', 'app.js'), 'utf8');
+// every private/*.js, in name order: app.js (core) first, then ch1.js, ch2.js ...
+const js = fs.readdirSync(path.join(dir, 'private')).filter(f => /\.js$/.test(f)).sort()
+  .map(f => fs.readFileSync(path.join(dir, 'private', f), 'utf8')).join('\n;\n');
 const shell = fs.readFileSync(path.join(dir, 'shell.html'), 'utf8');
 
 const salt = crypto.randomBytes(16);
