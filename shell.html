@@ -194,6 +194,8 @@
   #gate input::placeholder { color: rgba(246,217,224,.5); letter-spacing: 1.5px; font-size: .92rem; font-style: italic; }
   #gate input:focus::placeholder { color: transparent; }
   .leader b { position: absolute; top: calc(50% + 34px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: italic 400 1.05rem 'Cormorant Garamond', serif; letter-spacing: 1.5px; color: rgba(251,238,240,.7); animation: pulseTxt 3.6s ease-in-out infinite; }
+  .again { position: absolute; left: 50%; bottom: calc(7% + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; background: none; border: 0; box-shadow: none; padding: 12px 20px; font: italic 400 1.05rem 'Cormorant Garamond', serif; letter-spacing: 1.5px; color: rgba(251,238,240,.65); opacity: 0; pointer-events: none; transition: opacity 3s ease; cursor: pointer; }
+  .again.show { opacity: 1; pointer-events: auto; }
   @keyframes pulseTxt { 50% { opacity: .3; } }
 
   /* ===== film theme: grain, light leaks, polaroids, dawn ===== */

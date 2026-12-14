@@ -1,4 +1,4 @@
-const CACHE = 'cute-v12';
+const CACHE = 'cute-v13';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './photos/1.jpg', './photos/2.jpg', './photos/3.jpg', './photos/4.jpg', './photos/5.jpg', './photos/6.jpg'];
 
