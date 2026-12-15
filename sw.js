@@ -1,4 +1,4 @@
-const CACHE = 'cute-v13';
+const CACHE = 'cute-v14';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './photos/1.jpg', './photos/2.jpg', './photos/3.jpg', './photos/4.jpg', './photos/5.jpg', './photos/6.jpg'];
 
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request, { cache: 'no-store' }).then(res => {
       if (res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));

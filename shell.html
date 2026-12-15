@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>·</title>
 <link rel="manifest" href="manifest.json">
@@ -496,11 +498,13 @@ function buildPass(k) {   // one trip through bars 1-18; the piece simply comes 
   }
 }
 window.stopLoop = () => { loopStop = true; };
-let filmStart = 0, evI = 0;
-const filmT = () => (performance.now() - filmStart) / 1000;
-window.beginFilm = () => { filmStart = performance.now(); if (!muted && !musicOn) startMusic(); };
+let filmAC0 = null, evI = 0;
+const filmT = () => (AC && filmAC0 !== null) ? AC.currentTime - filmAC0 : 0;
+let filmBegun = false;
+window.beginFilm = () => { filmBegun = true; if (!muted && !musicOn) startMusic(); if (AC && filmAC0 === null) filmAC0 = AC.currentTime; };
 function scoreTick() {
-  if (!AC || !filmStart) return;
+  if (!AC || filmAC0 === null) return;
+  if (AC.state !== 'running') { AC.resume().catch(() => {}); return; }
   const now = filmT();
   if (!EV.length) loopK = Math.max(0, Math.floor((now - 4) / 72));
   while (!loopStop && 4 + loopK * 72 < now + 12) buildPass(loopK++);
@@ -518,6 +522,8 @@ function startMusic() {
   initAudio();
   if (AC.state !== 'running') AC.resume();
   if (!musicOn) { musicOn = true; timer = setInterval(scoreTick, 200); }
+  if (filmBegun && filmAC0 === null) filmAC0 = AC.currentTime;
+  AC.onstatechange = () => { if (AC.state !== 'running' && musicOn && !document.hidden) AC.resume().catch(() => {}); };
   master.gain.cancelScheduledValues(AC.currentTime);
   master.gain.setTargetAtTime(.9, AC.currentTime, 1.4);
 }
@@ -536,11 +542,11 @@ musicBtn.addEventListener('click', e => {
 });
 // browsers only allow sound after a tap, so start on the first one
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
-  addEventListener(ev, () => { if (!muted && !musicOn) startMusic(); }, { passive: true }));
+  addEventListener(ev, () => { if (!muted && !musicOn) startMusic(); else if (AC && !muted && AC.state !== 'running') AC.resume().catch(() => {}); }, { passive: true }));
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = performance.now();
-  else if (hiddenAt && filmStart) { filmStart += performance.now() - hiddenAt; hiddenAt = 0; }
+  else hiddenAt = 0;
   if (!AC) return;
   document.hidden ? AC.suspend() : (musicOn && AC.resume());
 });
@@ -567,7 +573,11 @@ window.lastNote = () => {
 };
 
 /* ---- make it installable (Add to Home Screen) ---- */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+/* phones keep old copies: ask the server for the newest page once, and reload if it differs from this one */
+fetch(location.pathname, { cache: 'no-store' }).then(r => r.text()).then(t => {
+  if (t.length > 1000 && !t.includes(PAYLOAD.c.slice(0, 80))) location.replace(location.pathname + '?v=' + Date.now());
+}).catch(() => {});
 
 /* ---- falling petals / hearts (decorative, safe to be public) ---- */
 const cv = document.getElementById('petals'), ctx = cv.getContext('2d');
